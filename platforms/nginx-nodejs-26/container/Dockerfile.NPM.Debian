@@ -1,0 +1,74 @@
+FROM node:26-trixie-slim
+
+ARG UID=1000
+ARG GID=1000
+ARG USER=appuser
+ARG GROUP=appgroup
+
+ENV UID=${UID}
+ENV GID=${GID}
+ENV USER=${USER}
+ENV GROUP=${GROUP}
+ENV SHELL=/bin/bash
+
+# Install Debian utilities, NGINX, and Supervisor
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash \
+    ca-certificates \
+    sudo \
+    curl \
+    wget \
+    openssl \
+    nginx \
+    zip \
+    nano \
+    git \
+    supervisor \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create system group and user (reusing existing GID/UID if 'node' user occupies 1000)
+RUN groupadd -o -g ${GID} ${GROUP} \
+    && useradd -o -u ${UID} -m -d /home/${USER} -s /bin/bash -g ${GROUP} ${USER} \
+    && chmod u+s /bin/su \
+    && echo "${USER} ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+
+# Create global symlinks for Supervisor and root processes that bypass /usr/local/bin
+RUN ln -sf /usr/local/bin/node /usr/bin/node \
+    && ln -sf /usr/local/bin/npm /usr/bin/npm \
+    && ln -sf /usr/local/bin/npx /usr/bin/npx
+
+# Verify installations during the build phase
+RUN node -v && npm -v
+
+# Configure NGINX
+COPY config/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY config/nginx/conf.d /etc/nginx/conf.d/
+
+# Configure Supervisord
+COPY config/supervisor/supervisord.conf /etc/supervisor/supervisord.conf
+COPY config/supervisor/conf.d/. /etc/supervisor/conf.d/
+
+# Create project root
+RUN mkdir -p /var/www
+WORKDIR /var/www
+
+# Copy files and set read-only permissions for the runtime user
+COPY --chown=root:${GROUP} . /var/www
+
+# Clean up default server directories if they were initialized by APT
+RUN rm -rf /var/www/html /var/www/localhost \
+    && chmod -R 755 /var/www
+
+# Optional: install dependencies cleanly using npm's lockfile equivalent
+# RUN npm ci
+
+# Grant ownership ONLY to specific service runtime and log directories
+RUN mkdir -p /run/nginx /run/supervisor /var/lib/nginx /var/log/nginx /var/log/supervisor \
+    && chown -R ${USER}:${GROUP} /run/nginx /run/supervisor /var/lib/nginx /var/log/nginx /var/log/supervisor
+
+# Switch to non-root user execution
+USER ${USER}
+
+EXPOSE 80 3000 8080
+
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/supervisord.conf"]

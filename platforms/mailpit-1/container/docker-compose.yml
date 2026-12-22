@@ -1,0 +1,22 @@
+services:
+
+  mailer:
+    image: ${COMPOSE_IMGK}
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: "${COMPOSE_CAAS}"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: ${COMPOSE_CPUS}
+          memory: ${COMPOSE_MEMO}                   # On Docker Swarm, move resource limits into 'deploy.resources.limits'
+    environment:
+      - MP_DATABASE=/data/mailpit.db                # Persist captured emails in SQLite
+      - MP_LOG_FILE=/var/log/mailpit/mailpit.log    # Write logs to file instead of stdout
+    command: ["--smtp=0.0.0.0:1025", "--listen=0.0.0.0:8025"]
+    volumes:
+      - .${COMPOSE_DATA}:/data/
+      - .${COMPOSE_LOGS}:/var/log/mailpit/
