@@ -116,7 +116,7 @@ Although the project aims to keep platform settings consistent across machines, 
 - If no application is on `/services/api-rest` directory *(or your custom binded directory name)* once container is up it wont provide a application and therefore NGINX will respond with an error. Copy an start-up example application or create a parking page.
 - Set the required environment values in `./container/.env` from `./container/.env.example` if no GNU Make will be applied.
 - Set the required configuration files by coping and updating them depending on your project requirements.
-- Container availability by building the container with `docker-composer.yml` in separated configuration layers
+- Container availability by building the container with `docker-compose.yml` in separated configuration layers
     - Stand-alone
         - The container is intended to be published directly and accessed from the host network, typically via `0.0.0.0:<port>`. It does not require a shared Docker network. It is a common setting for local development.
     - Inside a Custom Network
