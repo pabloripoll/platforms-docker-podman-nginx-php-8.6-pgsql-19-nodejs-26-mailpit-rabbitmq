@@ -37,7 +37,7 @@ SQL_PASS := $(DATABASE_PASS)
 # Default to docker-compose.dockerhub.yml if ENGINE_IMGK is empty or "dockerhub"
 DOCKERHUB_IMGK := postgres:19-alpine3.25
 ifeq ($(filter-out dockerhub,$(ENGINE_IMGK)),)
-	ENGINE_IMGK := DOCKERHUB_IMGK
+	ENGINE_IMGK := $(DOCKERHUB_IMGK)
     COMPOSE_BASE_SCRIPT := docker-compose.dockerhub.yml
 else
     COMPOSE_BASE_SCRIPT := docker-compose.yml
