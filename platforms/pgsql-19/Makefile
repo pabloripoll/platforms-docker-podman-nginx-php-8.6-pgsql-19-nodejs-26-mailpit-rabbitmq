@@ -15,7 +15,7 @@ DIR_BASENAME=$(shell basename $(DIR_ROOT))
 include ../../.env
 
 # Container environment variables
-ENGINE_PLTF := "POSTGRES 18+"
+ENGINE_PLTF := "POSTGRES 19+"
 ENGINE_LEAD := $(SERVICE_LEAD)
 ENGINE_SLUG := $(SERVICE_SLUG)
 ENGINE_CNET := $(SERVICE_CNET)
