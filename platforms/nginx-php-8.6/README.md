@@ -21,7 +21,7 @@
 ![Composer](https://shields.io/badge/Composer-777BB4?style=for-the-badge&logo=composer&logoColor=white)
 
 Content:
-- Linux Alpine 3.25 *(still uses PHP 8.5)*
+- Linux Alpine 3.25
 - Linux Debian Trixie *(as optional Dockerfile)*
 - PHP FPM 8.6
 - PHP Composer
@@ -93,7 +93,7 @@ Require environment variables at `./container/.env` *(all are customizable)*:
 COMPOSE_LEAD=myproj                                 # <- lead abbreviation or acronym as part of related containers naming rule -------------------------> #
 COMPOSE_SLUG=dev                                    # <- instance/branch identifier (e.g., dev_a, dev_b) as part of the related containers naming rule --> #
 COMPOSE_CNET=$(COMPOSE_LEAD)-net-$(COMPOSE_SLUG)    # <- useful for networking to connect between containers --------------------------------------------> #
-COMPOSE_IMGK=alpine-3.24-nginx-php-8.6              # <- real main image keys to manage automations for sharing resources -------------------------------> #
+COMPOSE_IMGK=alpine-3.25-nginx-php-8.6              # <- real main image keys to manage automations for sharing resources -------------------------------> #
 COMPOSE_CAAS=$(COMPOSE_LEAD)-api-$(COMPOSE_SLUG)    # <- container name to build container as a service - container name --------------------------------> #
 COMPOSE_HOST=127.0.0.1                              # <- machine hostname referrer - not necessary for this project -------------------------------------> #
 COMPOSE_PORT=7501                                   # <- local machine port opened for container service ------------------------------------------------> #
